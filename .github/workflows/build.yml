@@ -1,0 +1,46 @@
+name: Web2APK Pro Compiler Engine
+
+# Menjalankan workflow secara manual (workflow_dispatch) sesuai kebutuhan panel/vps
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout source code dari repositori
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Java Environment (Diperlukan untuk Android SDK)
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      # 3. Setup Flutter Environment
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0' # Sesuaikan dengan versi Flutter yang kamu pakai
+          channel: 'stable'
+          cache: true
+
+      # 4. Ambil semua dependencies yang terdaftar di pubspec.yaml
+      - name: Install Dependencies
+        run: flutter pub get
+
+      # 5. Proses Kompilasi APK (Release Mode)
+      - name: Build APK
+        run: flutter build apk --release
+
+      # 6. Upload hasil biner (*.apk) ke GitHub Artifacts agar bisa didownload oleh VPS/Panel
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-release-artifact
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 3
+
